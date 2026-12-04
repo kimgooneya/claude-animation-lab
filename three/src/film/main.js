@@ -13,13 +13,15 @@ await Promise.all(['400 100px "Bangers"', '400 100px "Black Han Sans"', '700 100
   .map(f => document.fonts.load(f, 'A가1')));
 
 const view = await createCharacterView({ width: 1100, height: 1100, exprs: ['smile', 'laugh', 'talk', 'calm', 'rest'] });
+const boyView = await createCharacterView({ width: 900, height: 900, exprs: ['smile', 'laugh'], preset: 'boy', prefix: 'boy-' });
 let gf = 0;
 const env = {
   /** 캐릭터를 (x 가운데, y 바닥) 기준 높이 h로 그린다. 나머지는 자세 값. */
-  char(c, lf, { x, y, h, slow, ...pose }) {
-    view.draw({ ...pose, frame: gf });
-    const w = h * view.width / view.height;
-    c.drawImage(view.canvas, x - w / 2, y - h, w, h);
+  char(c, lf, { x, y, h, slow, who, ...pose }) {
+    const v = who === 'boy' ? boyView : view;
+    v.draw({ ...pose, frame: gf });
+    const w = h * v.width / v.height;
+    c.drawImage(v.canvas, x - w / 2, y - h, w, h);
   },
 };
 

@@ -19,7 +19,7 @@ void main() {
 
 const GB_FRAG = /* glsl */`
 precision highp float;
-uniform float matId; uniform float isEye;
+uniform float matId; uniform float isEye; uniform float clothStyle; uniform float bodyScale;
 in vec3 vN; in vec3 vPos; in float vAo; in float vZ;
 layout(location = 0) out vec4 g0;
 layout(location = 1) out vec4 g1;
@@ -47,17 +47,34 @@ float clothId(vec3 p) {
   if (length(vec2(p.x - 0.05, y + 3.36)) < 0.042) return 10.0;   // 단추
   return base;
 }
+// 소년: 흰 셔츠 위에 V넥 조끼
+float clothBoy(vec3 p) {
+  float u = abs(p.x), y = p.y;
+  float sx = 1.00 + 0.08 * clamp((-2.05 - y) / 2.0, 0.0, 1.0) + 0.55 * max(y + 2.15, 0.0) * max(y + 2.15, 0.0);
+  if (u > sx && y < -1.62) return 12.0;                      // 셔츠 소매
+  if (y > -1.25) return 6.0;
+  float edge = 0.40 * (y + 2.55) / 1.15;                     // V넥
+  if (p.z > 0.05 && y > -2.55 && u < edge) {
+    float l1 = -1.55 - 2.08 * (u - 0.03), l2 = -1.82 + 1.42 * (u - 0.16);
+    if (y > max(l1, l2)) return 12.0;                        // 깃 날개
+    if (u < 0.016) return 13.0;                              // 단추 줄
+    return 7.0;
+  }
+  if (p.z > 0.05 && y > -2.63 && u < edge + 0.075) return 10.0;   // 조끼 목둘레 띠
+  return 6.0;
+}
 void main() {
-  float id = matId == 6.0 ? clothId(vPos) : matId;
+  vec3 pb = (vPos - vec3(0.0, -1.30, -0.15)) / bodyScale + vec3(0.0, -1.30, -0.15);
+  float id = matId == 6.0 ? (clothStyle > 0.5 ? clothBoy(pb) : clothId(pb)) : matId;
   g0 = vec4(normalize(vN), id);
   g1 = vec4(isEye > 0.5 ? normalize(vPos) : vPos, vAo);
   g2 = vec4(vZ, 0.0, 0.0, 1.0);
 }`;
 
-export function gbufferMaterial(id, { isEye = false } = {}) {
+export function gbufferMaterial(id, { isEye = false, clothStyle = 0, bodyScale = 1 } = {}) {
   return new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3, vertexShader: GB_VERT, fragmentShader: GB_FRAG,
-    uniforms: { matId: { value: id }, isEye: { value: isEye ? 1 : 0 } },
+    uniforms: { matId: { value: id }, isEye: { value: isEye ? 1 : 0 }, clothStyle: { value: clothStyle }, bodyScale: { value: bodyScale } },
   });
 }
 
@@ -74,6 +91,7 @@ uniform vec3 pal[56];
 uniform vec3 inkC, pinkC, pinkHotC, cyanC, blushC;
 uniform float dotSize, band, lineW, hatchOn, offsetInk, seed, k, bodyScale, facets, eyeArc;
 uniform vec3 eyeC;
+uniform float wrinkles;
 uniform vec4 mouthL;   // 다문 입의 선: 가운데 높이, 입꼬리가 올라가는 양, 반폭, 켜짐
 uniform vec3 bodyAnchor;
 in vec2 vUv; out vec4 outColor;
@@ -185,7 +203,7 @@ void main() {
     if (rm.x > 1.5) col = pinkHotC;
   }
   if (m == 5.0) col = inkC;
-  if (m == 1.0) {                                            // 형태 위에 그리는 선: 이마 주름, 눈가 주름
+  if (m == 1.0 && wrinkles > 0.5) {                          // 형태 위에 그리는 선: 이마 주름, 눈가 주름
     vec3 p = g1.xyz; float ax = abs(p.x); float w = 0.0;
     if (p.z > 0.3) {
       for (int i = 0; i < 2; i++) {
@@ -265,9 +283,16 @@ export const PALETTES = {
   },
 };
 
+PALETTES.boy = {
+  ...PALETTES.comic,
+  3: ['#2a1238', '#4a2036', '#6b3a2e', '#8a5236'], 4: ['#2a1238', '#5a2a3a', '#8a4a32', '#b8703c'],
+  6: ['#3a0f3a', '#8a2a4a', '#e0503a', '#ff8a4a'], 10: ['#1a0f3a', '#3a2a7a', '#5a4ab8', '#8a7ae8'], 9: ['#3a0f3a', '#8a2a4a', '#ffd400', '#ffe873'],
+};
+
 export const PRESETS = {
   comic: { palette: 'comic', dotSize: 9, band: 0.24, lineW: 1.0, hatchOn: 1, offsetInk: 1, ca: 2.5, grain: 0.10, facets: 0 },
   print: { palette: 'comic', dotSize: 15, band: 0.55, lineW: 1.3, hatchOn: 0, offsetInk: 1, ca: 5.0, grain: 0.12, facets: 0 },
+  boy: { palette: 'boy', dotSize: 9, band: 0.24, lineW: 1.0, hatchOn: 1, offsetInk: 1, ca: 2.5, grain: 0.10, facets: 0, wrinkles: 0 },
   neon: { palette: 'neon', dotSize: 0, band: 0, lineW: 1.2, hatchOn: 1, offsetInk: 1, ca: 3.5, grain: 0.08, facets: 3 },
 };
 
@@ -289,7 +314,7 @@ export class Stylizer {
         tLight: { value: this.light.texture }, res: { value: this.size }, pal: { value: [] },
         inkC: { value: null }, pinkC: { value: null }, pinkHotC: { value: null }, cyanC: { value: null }, blushC: { value: null },
         dotSize: { value: 9 }, band: { value: 0.24 }, lineW: { value: 1 }, hatchOn: { value: 1 }, offsetInk: { value: 1 },
-        seed: { value: 1 }, k: { value: width / 1000 }, bodyScale: { value: 1 }, facets: { value: 0 }, eyeArc: { value: 0 }, mouthL: { value: new THREE.Vector4(0, 0, 1, 0) }, eyeC: { value: new THREE.Vector3(0.3, 0.08, 0.8) },
+        seed: { value: 1 }, k: { value: width / 1000 }, bodyScale: { value: 1 }, facets: { value: 0 }, eyeArc: { value: 0 }, wrinkles: { value: 1 }, mouthL: { value: new THREE.Vector4(0, 0, 1, 0) }, eyeC: { value: new THREE.Vector3(0.3, 0.08, 0.8) },
         bodyAnchor: { value: new THREE.Vector3(0, -1.30, -0.15) },
       },
     });
@@ -315,6 +340,7 @@ export class Stylizer {
       const c = new THREE.Color(pal[key]); u[k].value = new THREE.Vector3(c.r, c.g, c.b);
     }
     for (const key of ['dotSize', 'band', 'lineW', 'hatchOn', 'offsetInk', 'facets']) u[key].value = P[key];
+    u.wrinkles.value = P.wrinkles === undefined ? 1 : P.wrinkles;
     this.finishMat.uniforms.ca.value = P.ca; this.finishMat.uniforms.grain.value = P.grain;
     this.preset = name;
   }

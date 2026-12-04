@@ -28,6 +28,7 @@ BOXES = dict(
     lapel=((-0.85, -3.20, 0.38), (0.85, -1.35, 0.66), (0.014, 0.008)),
     collar=((-0.70, -1.80, -0.75), (0.70, -1.08, 0.50), (0.014, 0.008)),
     tie=((-0.20, -3.60, 0.36), (0.20, -1.45, 0.62), (0.012, 0.007)),
+    cap=((-1.15, 0.55, -1.25), (1.15, 1.45, 1.35), (0.016, 0.010)),
 )
 
 
@@ -78,10 +79,12 @@ def build_part(name, P, final):
 def export(name, P=None, final=True, parts=None):
     P = {**M.DEFAULT, **(P or {})}
     os.makedirs(OUT, exist_ok=True)
-    manifest = dict(name=name, params=P, eye=dict(center=[float(c) for c in M.eye_center(P)], radius=M.EYE_R),
+    manifest = dict(name=name, params=P, eye=dict(center=[float(c) for c in M.eye_center(P)], radius=float(M.eye_r(P))),
                     glasses_z=float(M.glasses_z(P)), body_anchor=M.BODY_ANCHOR, parts={})
     blob = bytearray()
     for part in (parts or M.PARTS):
+        if part == "cap" and P["cap"] <= 0:
+            continue
         t0 = time.time()
         vb, ib = build_part(part, P, final)
         manifest["parts"][part] = dict(vOffset=len(blob), vCount=len(vb), iOffset=len(blob) + vb.nbytes, iCount=ib.size)
@@ -102,12 +105,23 @@ VARIANTS = dict(
     rest=dict(teeth_show=0.0, smile=0.8, eyes_closed=1.0),
 )
 
+# 인물: 기본값(노년)에서 달라지는 조형 값
+CHARACTERS = dict(
+    elder=dict(),
+    boy=dict(age=0.0, taper=0.42, eye=1.36, nose=0.55, jowl=0.62, brow=0.60, ears=1.05, body=0.78, cap=1.0, cloth=1, glasses=0,
+             squash=0.80, cranium=1.03),
+)
+
 if __name__ == "__main__":
-    final = (sys.argv[1] if len(sys.argv) > 1 else "draft") == "final"
-    if len(sys.argv) > 1 and sys.argv[1] == "mid":       # 다듬는 동안 쓰는 중간 품질
+    # 사용: python3 export_mesh.py [draft|mid|final] [--boy] 표정...
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    who = "boy" if "--boy" in sys.argv else "elder"
+    final = (args[0] if args else "draft") == "final"
+    if args and args[0] == "mid":       # 다듬는 동안 쓰는 중간 품질
         BOXES["skin"] = BOXES["skin"][:2] + ((0.013, 0.013),)
         BOXES["hair"] = BOXES["hair"][:2] + ((0.014, 0.014),)
-    which = sys.argv[2:] or ["smile"]
+    which = args[1:] or ["smile"]
     for i, name in enumerate(which):
         # 표정이 바뀌어도 몸과 머리카락은 같으므로 첫 표정에서만 전부 뽑는다
-        export(name, VARIANTS[name], final, parts=None if i == 0 else ["skin", "teeth"])
+        export(name if who == "elder" else f"{who}-{name}", {**CHARACTERS[who], **VARIANTS[name]}, final,
+               parts=None if i == 0 else ["skin", "teeth"])

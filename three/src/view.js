@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { buildCharacter } from './character.js';
 import { Stylizer } from './stylize.js';
 
-export async function createCharacterView({ width = 1000, height = 1200, exprs = ['smile'], preset = 'comic' } = {}) {
+export async function createCharacterView({ width = 1000, height = 1200, exprs = ['smile'], preset = 'comic', prefix = '' } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
   renderer.setSize(width, height);
@@ -28,7 +28,7 @@ export async function createCharacterView({ width = 1000, height = 1200, exprs =
 
   const stylizer = new Stylizer(renderer, width, height);
   stylizer.setPreset(preset);
-  const character = await buildCharacter(exprs);
+  const character = await buildCharacter(exprs, { prefix });
   scene.add(character.root);
 
   const DEFAULTS = { yaw: 24, pitch: 4, roll: 0, headYaw: 0, headPitch: 0, headRoll: 0, expr: exprs[0], frame: 0, preset, span: 4.4, cy: -0.78 };

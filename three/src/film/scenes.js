@@ -123,14 +123,22 @@ function s2(ctx, lf, env) {
       fill(ctx, C.cyan);
       burst(ctx, 1450, 520, { n: 22, colors: [C.cyan, C.teal], rot: -twos(lf) * 0.01 });
       halftone(ctx, { x: 1060, y: 40, w: 800, h: 1000, size: 20, color: C.violet, alpha: 0.8, r: (x, y) => (y - 380) / 760 });
-      // 증서가 날아와 꽂힌다
-      const pc = ease.out(prog(lf, 132, 150));
+      // 소년: 날아오는 증서를 올려다보다가, 받아 들고 활짝 웃는다
       const land = lf - 150;
+      const got = land >= 0;
+      const hop = got && land < 12 ? Math.sin(Math.min(1, twos(land) / 10) * Math.PI) * 26 : 0;
+      env.char(ctx, lf, {
+        who: 'boy', x: 1400, y: 1050 - hop + (1 - ease.back(prog(twos(lf), 116, 130))) * 700, h: 700,
+        yaw: got ? -6 : -22, headPitch: got ? -3 + Math.sin(twos(lf) * 0.5) * 2 : -10, headYaw: got ? Math.sin(twos(lf) * 0.2) * 4 : -8,
+        expr: got ? 'laugh' : 'smile', span: 3.9, cy: -0.6,
+      });
+      // 증서가 날아와 가슴 앞에 꽂힌다
+      const pc = ease.out(prog(lf, 132, 150));
       const wob = land >= 0 && land < 10 ? Math.sin(land * 1.6) * (10 - land) * 0.6 : 0;
-      if (lf >= 132) certificate(ctx, lerp(2300, 1450, pc), lerp(-200, 560, pc), lerp(160, -7, pc) + wob, lerp(1.8, 1.05, pc));
+      if (lf >= 132) certificate(ctx, lerp(2300, 1440, pc), lerp(-200, 775 - hop, pc), lerp(160, -6, pc) + wob, lerp(1.8, 0.74, pc));
       if (lf >= 150) {
         const ps = ease.back(prog(twos(lf), 150, 160));
-        ctx.save(); ctx.translate(1660, 800); ctx.rotate(0.2); ctx.scale(ps, ps);
+        ctx.save(); ctx.translate(1690, 520); ctx.rotate(0.2); ctx.scale(ps * 0.82, ps * 0.82);
         spiky(ctx, 0, 0, 220, 150, { n: 13, fill: C.yellow, seed: 9, lw: 12, rot: twos(lf) * 0.01 });
         text(ctx, 'BUY!', 0, 44, { font: F.en, size: 150, weight: 400, fill: C.red, stroke: C.ink, lw: 18, align: 'center', misreg: land < 6 ? 12 : 4 });
         ctx.restore();
@@ -138,7 +146,7 @@ function s2(ctx, lf, env) {
     }, { shadow: C.ink, lw: 16 });
     if (lf >= 120) text(ctx, '1942 · 열한 살', 1118, 236, { font: F.ko, size: 112, weight: 400, fill: C.yellow, stroke: C.ink, lw: 20, drop: { dx: 9, dy: 9, color: C.magenta }, rot: 3, scale: ease.slam(prog(lf, 120, 129)) });
     if (lf >= 140) caption(ctx, '첫 주식을 사다', 1128, 266, { size: 60, bg: C.magenta, fg: C.paper, rot: 3, scale: ease.back(prog(twos(lf), 140, 152)) });
-    if (lf >= 170) caption(ctx, '시티즈 서비스 우선주 3주', 1110, 880, { size: 42, bg: C.paper, rot: 2.5, scale: ease.back(prog(twos(lf), 170, 182)) });
+    if (lf >= 170) caption(ctx, '시티즈 서비스 우선주 3주', 1250, 948, { size: 42, bg: C.paper, rot: 2.5, scale: ease.back(prog(twos(lf), 170, 182)) });
     ctx.restore();
   }
 }

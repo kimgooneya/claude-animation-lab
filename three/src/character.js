@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { gbufferMaterial } from './stylize.js';
 
-export const MAT = { skin: 1, eye: 2, brow: 3, hair: 4, glasses: 5, suit: 6, collar: 7, teeth: 8, tie: 9, lapel: 10 };
+export const MAT = { skin: 1, eye: 2, brow: 3, hair: 4, glasses: 5, suit: 6, collar: 7, teeth: 8, tie: 9, lapel: 10, cap: 10 };
 const HEAD_PARTS = ['skin', 'teeth', 'brow', 'hair'];
 
 async function loadModel(name) {
@@ -63,26 +63,30 @@ function buildGlasses(gz) {
   return g;
 }
 
-export async function buildCharacter(expressions = ['smile']) {
+export async function buildCharacter(expressions = ['smile'], { prefix = '' } = {}) {
   const root = new THREE.Group();
   const head = new THREE.Group();   // 머리 전체 (목 위쪽을 축으로 회전)
   const body = new THREE.Group();
   root.add(body, head);
-  body.position.y = 0.20;             // 턱이 깃에 얹히도록 몸을 올린다 (목이 거의 보이지 않는 체형)
+  const lift = sq => 0.20 + (1 - sq) * 0.75;   // 턱이 깃 가까이 오도록 몸을 올린다 (아래 얼굴이 짧으면 더 올린다)
   const heads = {};
   let first = null;
   for (const name of expressions) {
-    const { manifest, geos } = await loadModel(name);
+    const { manifest, geos } = await loadModel(prefix + name);
     if (!first) {
       first = { manifest, geos };
-      for (const p of ['suit', 'collar']) body.add(mesh(geos[p], MAT[p]));
+      const pm0 = manifest.params;
+      body.position.y = lift(pm0.squash || 1);
+      body.add(mesh(geos.suit, MAT.suit, { clothStyle: pm0.cloth, bodyScale: pm0.body }), mesh(geos.collar, MAT.collar));
+      if (geos.cap) head.add(mesh(geos.cap, MAT.cap));
       for (const p of ['brow', 'hair']) head.add(mesh(geos[p], MAT[p]));
     }
     const grp = new THREE.Group();
     grp.add(mesh(geos.skin, MAT.skin), mesh(geos.teeth, MAT.teeth));
     grp.userData.eyesClosed = manifest.params.eyes_closed > 0.5 ? 1 : 0;
     const pm = manifest.params, shut = pm.mouth_open === 0 && pm.teeth_show < 0.3;
-    grp.userData.mouthL = [-0.60 - 0.02 * pm.mouth_open, 0.12 * pm.smile, 0.37, shut ? 1 : 0];   // model.py의 _mouth와 같은 식
+    const sq = pm.squash || 1, my = -0.60 - 0.02 * pm.mouth_open;                                // model.py의 _mouth, _squash와 같은 식
+    grp.userData.mouthL = [0.1 + (my - 0.1) * sq, 0.12 * pm.smile * sq, 0.37, shut ? 1 : 0];
     grp.visible = false;
     head.add(grp);
     heads[name] = grp;
@@ -95,7 +99,7 @@ export async function buildCharacter(expressions = ['smile']) {
     e.position.set(c[0] * s, c[1], c[2]);
     head.add(e); eyes.push(e);
   }
-  head.add(buildGlasses(first.manifest.glasses_z));
+  if (first.manifest.params.glasses) head.add(buildGlasses(first.manifest.glasses_z));
   const state = { expression: null };
   const api = {
     root, head, body, eyes, bodyScale: first.manifest.params.body, eyeC: first.manifest.eye.center,
