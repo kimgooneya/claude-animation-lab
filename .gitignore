@@ -10,3 +10,4 @@ shared/fonts/*.ttf
 .venv/
 shared/art/png/
 shared/art/svg/
+shared/art3d/candidates/
