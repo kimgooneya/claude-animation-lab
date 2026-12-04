@@ -25,7 +25,7 @@ camera.lookAt(0, cy, 0);
 
 // 주광: 왼쪽 위 앞. 세기를 π로 두면 램버트 결과가 N·L이 된다.
 const key = new THREE.DirectionalLight(0xffffff, Math.PI);
-key.position.set(-0.55, 0.65, 0.75).multiplyScalar(8).add(new THREE.Vector3(0, -1, 0));
+key.position.set(-0.36, 0.58, 0.92).multiplyScalar(8).add(new THREE.Vector3(0, -1, 0));
 key.target.position.set(0, -1, 0);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -46,7 +46,7 @@ window.draw = (opts = {}) => {
   character.head.rotation.set(THREE.MathUtils.degToRad(o.headPitch), THREE.MathUtils.degToRad(o.headYaw), 0);
   character.setExpression(o.expr);
   if (o.preset) stylizer.setPreset(o.preset);
-  stylizer.render(scene, camera, { seed: 1 + Math.floor(o.frame / 2) * 0.37, bodyScale: character.bodyScale });
+  stylizer.render(scene, camera, { seed: 1 + Math.floor(o.frame / 2) * 0.37, bodyScale: character.bodyScale, eyeArc: character.eyesClosed, eyeC: character.eyeC });
 };
 window.draw();
 window.READY = true;

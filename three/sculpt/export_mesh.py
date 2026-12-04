@@ -24,7 +24,7 @@ BOXES = dict(
     teeth=((-0.50, -0.80, 0.55), (0.50, -0.42, 0.98), (0.012, 0.007)),
     brow=((-0.66, 0.16, 0.54), (0.66, 0.42, 0.96), (0.012, 0.007)),
     hair=((-1.30, -0.75, -1.20), (1.30, 1.25, 0.80), (0.016, 0.010)),
-    suit=((-1.95, -4.10, -1.00), (1.95, -1.20, 0.75), (0.040, 0.022)),
+    suit=((-1.95, -4.45, -1.00), (1.95, -1.20, 0.75), (0.040, 0.022)),
     lapel=((-0.85, -3.20, 0.38), (0.85, -1.35, 0.66), (0.014, 0.008)),
     collar=((-0.70, -1.80, -0.75), (0.70, -1.08, 0.50), (0.014, 0.008)),
     tie=((-0.20, -3.60, 0.36), (0.20, -1.45, 0.62), (0.012, 0.007)),
@@ -78,7 +78,8 @@ def build_part(name, P, final):
 def export(name, P=None, final=True, parts=None):
     P = {**M.DEFAULT, **(P or {})}
     os.makedirs(OUT, exist_ok=True)
-    manifest = dict(name=name, params=P, eye=dict(center=M.EYE_C, radius=M.EYE_R), body_anchor=M.BODY_ANCHOR, parts={})
+    manifest = dict(name=name, params=P, eye=dict(center=[float(c) for c in M.eye_center(P)], radius=M.EYE_R),
+                    glasses_z=float(M.glasses_z(P)), body_anchor=M.BODY_ANCHOR, parts={})
     blob = bytearray()
     for part in (parts or M.PARTS):
         t0 = time.time()
@@ -95,7 +96,7 @@ def export(name, P=None, final=True, parts=None):
 
 VARIANTS = dict(
     smile=dict(),
-    laugh=dict(teeth_show=1.0, mouth_open=0.35, smile=1.3, eyes_closed=0.7),
+    laugh=dict(teeth_show=1.0, mouth_open=0.45, smile=1.6, eyes_closed=0.8),
     talk=dict(mouth_open=0.7, teeth_show=0.6, smile=0.5),
     calm=dict(teeth_show=0.0, smile=0.8),
     rest=dict(teeth_show=0.0, smile=0.8, eyes_closed=1.0),
@@ -103,6 +104,9 @@ VARIANTS = dict(
 
 if __name__ == "__main__":
     final = (sys.argv[1] if len(sys.argv) > 1 else "draft") == "final"
+    if len(sys.argv) > 1 and sys.argv[1] == "mid":       # 다듬는 동안 쓰는 중간 품질
+        BOXES["skin"] = BOXES["skin"][:2] + ((0.013, 0.013),)
+        BOXES["hair"] = BOXES["hair"][:2] + ((0.014, 0.014),)
     which = sys.argv[2:] or ["smile"]
     for i, name in enumerate(which):
         # 표정이 바뀌어도 몸과 머리카락은 같으므로 첫 표정에서만 전부 뽑는다

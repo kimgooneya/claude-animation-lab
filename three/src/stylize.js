@@ -24,8 +24,32 @@ in vec3 vN; in vec3 vPos; in float vAo; in float vZ;
 layout(location = 0) out vec4 g0;
 layout(location = 1) out vec4 g1;
 layout(location = 2) out vec4 g2;
+// 옷은 형태 하나에 그림으로 나눈다: 셔츠, 깃, 넥타이, 라펠, 소매 솔기, 앞섶. (번호가 달라지는 곳에 잉크선이 생긴다)
+float clothId(vec3 p) {
+  float u = abs(p.x), y = p.y;
+  float sx = 1.00 + 0.08 * clamp((-2.05 - y) / 2.0, 0.0, 1.0) + 0.55 * max(y + 2.15, 0.0) * max(y + 2.15, 0.0);
+  bool sleeve = u > sx && y < -1.62;
+  float base = ((p.x > 0.0) != sleeve) ? 11.0 : 6.0;
+  if (p.z < 0.05 || y > -1.25) return base;
+  float edge = 0.42 * (y + 3.25) / 1.80;                     // V자로 벌어진 앞섶의 반폭
+  if (y > -3.25 && u < edge) {
+    float l1 = -1.55 - 2.08 * (u - 0.03), l2 = -1.82 + 1.42 * (u - 0.16);
+    if (y > max(l1, l2)) return 12.0;                        // 깃 날개
+    float tw = y > -1.74 ? 0.070 + 0.035 * (y + 1.74) / 0.22 : 0.066 + 0.07 * clamp((-1.74 - y) / 1.3, 0.0, 1.0);
+    if (u < tw && y < -1.50) return (y > -1.74) ? 13.0 : 9.0;  // 매듭, 넥타이
+    return 7.0;
+  }
+  if (y > -3.25) {
+    float lw = y < -2.02 ? 0.30 * (y + 3.25) / 1.23 : 0.24 - 0.12 * (y + 2.02) / 0.7;
+    lw -= 0.11 * clamp(1.0 - abs(y + 2.02) / 0.055, 0.0, 1.0);   // 라펠의 V자 홈
+    if (u < edge + lw) return 10.0;
+  }
+  if (length(vec2(p.x - 0.05, y + 3.36)) < 0.042) return 10.0;   // 단추
+  return base;
+}
 void main() {
-  g0 = vec4(normalize(vN), matId);
+  float id = matId == 6.0 ? clothId(vPos) : matId;
+  g0 = vec4(normalize(vN), id);
   g1 = vec4(isEye > 0.5 ? normalize(vPos) : vPos, vAo);
   g2 = vec4(vZ, 0.0, 0.0, 1.0);
 }`;
@@ -46,9 +70,10 @@ const PAINT_FRAG = /* glsl */`
 precision highp float;
 uniform sampler2D tG0, tG1, tG2, tLight;
 uniform vec2 res;
-uniform vec3 pal[44];
+uniform vec3 pal[56];
 uniform vec3 inkC, pinkC, pinkHotC, cyanC, blushC;
-uniform float dotSize, band, lineW, hatchOn, offsetInk, seed, k, bodyScale, facets;
+uniform float dotSize, band, lineW, hatchOn, offsetInk, seed, k, bodyScale, facets, eyeArc;
+uniform vec3 eyeC;
 uniform vec3 bodyAnchor;
 in vec2 vUv; out vec4 outColor;
 
@@ -120,11 +145,6 @@ void main() {
   if (val > 0.64 + thr) tone = 3;
   if (ao < 0.42 && tone > 0) tone = 1;
 
-  // 몸통 앞면에 셔츠를 칠한다
-  if (m == 6.0) {
-    vec3 pb = (g1.xyz - bodyAnchor) / bodyScale + bodyAnchor;
-    if (pb.z > 0.3 && pb.y < -1.3 && pb.y > -3.1 && abs(pb.x) < 0.17 + 0.36 * (pb.y + 3.0) / 1.55) m = 7.0;
-  }
   vec3 col = pal[int(m) * 4 + tone];
 
   if (m == 2.0) {                                            // 눈
@@ -142,7 +162,7 @@ void main() {
     if (tone >= 2 && bl * 0.9 > dotGrid(fc, 8.0 * k)) col = blushC;
   }
   if (hatchOn > 0.5 && m != 5.0) {                           // 그림자 속 빗금
-    if (tone == 0 && fract((fc.x + fc.y) / (7.0 * k)) < 0.32) col = mix(col, pinkC, 0.55);
+    if (tone == 0 && fract((fc.x + fc.y) / (7.0 * k)) < 0.32) col = mix(col, pinkC, (m == 1.0 || m == 4.0) ? 0.55 : 0.22);
     if (tone == 1 && ao < 0.55 && m == 1.0 && fract((fc.x - fc.y) / (8.0 * k)) < 0.22) col = mix(col, inkC, 0.6);
   }
   if (m != 5.0 && m != 2.0) {                                // 림라이트
@@ -153,15 +173,15 @@ void main() {
     if (rp > 0.26) col = pinkC;
     if (rp > 0.52) col = pinkHotC;
   }
-  if (m == 5.0) col = tone == 3 ? pal[23] : inkC;
+  if (m == 5.0) col = inkC;
   if (m == 1.0) {                                            // 형태 위에 그리는 선: 이마 주름, 눈가 주름
     vec3 p = g1.xyz; float ax = abs(p.x); float w = 0.0;
     if (p.z > 0.3) {
-      for (int i = 0; i < 3; i++) {
-        float y0 = 0.46 + 0.125 * float(i), hw = 0.40 - 0.05 * float(i);
+      for (int i = 0; i < 2; i++) {
+        float y0 = 0.50 + 0.14 * float(i), hw = 0.36 - 0.07 * float(i);
         float dy = p.y - (y0 - 0.10 * ax * ax + 0.012 * sin(p.x * 9.0 + float(i) * 2.0));
         float taper = clamp((hw - ax) / 0.16, 0.0, 1.0);
-        w = max(w, step(abs(dy), 0.011 * taper + 0.001) * step(0.01, taper));
+        w = max(w, step(abs(dy), 0.007 * taper + 0.001) * step(0.01, taper));
       }
       for (int i = 0; i < 2; i++) {
         float t = clamp((ax - 0.50) / 0.13, 0.0, 1.0);
@@ -170,6 +190,20 @@ void main() {
       }
     }
     line = max(line, w);
+  }
+  if (m == 1.0 && eyeArc > 0.5) {                            // 감은 눈: 위로 휜 곡선 하나
+    vec3 p = g1.xyz; float ax = abs(p.x) - eyeC.x;
+    float dy = p.y - (eyeC.y - 0.045 + 0.06 * (1.0 - (ax / 0.12) * (ax / 0.12)));
+    if (p.z > 0.4 && abs(ax) < 0.12 && abs(dy) < 0.013 * (1.0 - 0.5 * abs(ax) / 0.12)) line = 1.0;
+  }
+  if (m == 4.0) {                                            // 머리카락 결: 빗질 방향을 따라 끊어지는 붓선
+    vec3 p = g1.xyz; float ax = abs(p.x);
+    float top = clamp((p.y - 0.55) / 0.3, 0.0, 1.0);
+    float ph = mix((p.z * 0.9 - p.y * 0.5) * 17.0 + ax * 3.0, (p.x * 0.35 + p.z) * 15.0, top);
+    float s1 = sin(ph), s2 = sin(ph * 2.0 + 1.3);
+    float brk = vnoise(p.xy * 5.0 + p.z * 3.0);
+    if (s1 < -0.90 && brk > 0.30) col = pal[4 * 4 + (tone >= 2 ? 1 : 0)];
+    else if (s2 > 0.965 && brk < 0.45 && tone >= 2) col = pal[4 * 4 + 2];
   }
   if (offsetInk > 0.5) col = mix(col, pinkC, inkAt(vUv - vec2(4.0, -3.0) * k / res) * 0.85);
   col = mix(col, inkC, line);
@@ -237,7 +271,7 @@ export class Stylizer {
         tLight: { value: this.light.texture }, res: { value: this.size }, pal: { value: [] },
         inkC: { value: null }, pinkC: { value: null }, pinkHotC: { value: null }, cyanC: { value: null }, blushC: { value: null },
         dotSize: { value: 9 }, band: { value: 0.24 }, lineW: { value: 1 }, hatchOn: { value: 1 }, offsetInk: { value: 1 },
-        seed: { value: 1 }, k: { value: width / 1000 }, bodyScale: { value: 1 }, facets: { value: 0 },
+        seed: { value: 1 }, k: { value: width / 1000 }, bodyScale: { value: 1 }, facets: { value: 0 }, eyeArc: { value: 0 }, eyeC: { value: new THREE.Vector3(0.3, 0.08, 0.8) },
         bodyAnchor: { value: new THREE.Vector3(0, -1.30, -0.15) },
       },
     });
@@ -256,7 +290,8 @@ export class Stylizer {
   setPreset(name) {
     const P = PRESETS[name], pal = PALETTES[P.palette], u = this.paintMat.uniforms;
     const arr = [];
-    for (let m = 0; m < 11; m++) for (let t = 0; t < 4; t++) arr.push(new THREE.Color(pal[m] ? pal[m][t] : '#000'));
+    const alias = { 11: 6, 12: 7, 13: 9 };                  // 같은 색이지만 경계선이 생기도록 번호만 다른 재질
+    for (let m = 0; m < 14; m++) { const pm = pal[alias[m] || m]; for (let t = 0; t < 4; t++) arr.push(new THREE.Color(pm ? pm[t] : '#000')); }
     u.pal.value = arr.map(c => new THREE.Vector3(c.r, c.g, c.b));
     for (const [k, key] of [['inkC', 'ink'], ['pinkC', 'pink'], ['pinkHotC', 'pinkHot'], ['cyanC', 'cyan'], ['blushC', 'blush']]) {
       const c = new THREE.Color(pal[key]); u[k].value = new THREE.Vector3(c.r, c.g, c.b);
@@ -267,7 +302,8 @@ export class Stylizer {
   }
 
   // seed는 2프레임에 한 번 바꾼다 (선이 끓는 느낌)
-  render(scene, camera, { seed = 1, bodyScale = 1, target = null } = {}) {
+  render(scene, camera, { seed = 1, bodyScale = 1, target = null, eyeArc = 0, eyeC = null } = {}) {
+    this.paintMat.uniforms.eyeArc.value = eyeArc; if (eyeC) this.paintMat.uniforms.eyeC.value.fromArray(eyeC);
     const r = this.renderer;
     scene.overrideMaterial = null;
     r.setRenderTarget(this.gbuf); r.setClearColor(0x000000, 0); r.clear(); r.render(scene, camera);

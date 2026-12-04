@@ -37,9 +37,9 @@ function mesh(geo, id, opts = {}) {
 }
 
 // 얇은 금속테 안경: 둥근 사각 고리 두 개, 코걸이, 다리
-function buildGlasses() {
+function buildGlasses(gz) {
   const g = new THREE.Group();
-  const w = 0.215, h = 0.158, r = 0.07, t = 0.013;
+  const w = 0.285, h = 0.195, r = 0.11, t = 0.011;
   const rr = (s, ww, hh, rad) => {
     s.moveTo(-ww + rad, -hh); s.lineTo(ww - rad, -hh); s.quadraticCurveTo(ww, -hh, ww, -hh + rad);
     s.lineTo(ww, hh - rad); s.quadraticCurveTo(ww, hh, ww - rad, hh); s.lineTo(-ww + rad, hh);
@@ -56,10 +56,10 @@ function buildGlasses() {
     return c;
   };
   for (const s of [-1, 1]) {
-    const m = mesh(ring, MAT.glasses); m.position.set(0.31 * s, 0.06, 0.987); g.add(m);
-    g.add(rod(new THREE.Vector3((0.31 + w) * s, 0.11, 0.99), new THREE.Vector3(0.85 * s, 0.10, 0.04)));
+    const m = mesh(ring, MAT.glasses); m.position.set(0.36 * s, 0.03, gz - 0.013); m.rotation.y = -0.12 * s; g.add(m);
+    g.add(rod(new THREE.Vector3((0.36 + w) * s, 0.13, gz - 0.045), new THREE.Vector3(0.86 * s, 0.12, 0.04)));
   }
-  g.add(rod(new THREE.Vector3(-0.10, 0.11, 1.0), new THREE.Vector3(0.10, 0.11, 1.0)));
+  g.add(rod(new THREE.Vector3(-0.085, 0.11, gz + 0.012), new THREE.Vector3(0.085, 0.11, gz + 0.012)));
   return g;
 }
 
@@ -68,17 +68,19 @@ export async function buildCharacter(expressions = ['smile']) {
   const head = new THREE.Group();   // 머리 전체 (목 위쪽을 축으로 회전)
   const body = new THREE.Group();
   root.add(body, head);
+  body.position.y = 0.20;             // 턱이 깃에 얹히도록 몸을 올린다 (목이 거의 보이지 않는 체형)
   const heads = {};
   let first = null;
   for (const name of expressions) {
     const { manifest, geos } = await loadModel(name);
     if (!first) {
       first = { manifest, geos };
-      for (const p of ['suit', 'lapel', 'collar', 'tie']) body.add(mesh(geos[p], MAT[p]));
+      for (const p of ['suit', 'collar']) body.add(mesh(geos[p], MAT[p]));
       for (const p of ['brow', 'hair']) head.add(mesh(geos[p], MAT[p]));
     }
     const grp = new THREE.Group();
     grp.add(mesh(geos.skin, MAT.skin), mesh(geos.teeth, MAT.teeth));
+    grp.userData.eyesClosed = manifest.params.eyes_closed > 0.5 ? 1 : 0;
     grp.visible = false;
     head.add(grp);
     heads[name] = grp;
@@ -91,10 +93,11 @@ export async function buildCharacter(expressions = ['smile']) {
     e.position.set(c[0] * s, c[1], c[2]);
     head.add(e); eyes.push(e);
   }
-  head.add(buildGlasses());
+  head.add(buildGlasses(first.manifest.glasses_z));
   const state = { expression: null };
   const api = {
-    root, head, body, eyes, bodyScale: first.manifest.params.body,
+    root, head, body, eyes, bodyScale: first.manifest.params.body, eyeC: first.manifest.eye.center,
+    get eyesClosed() { return heads[state.expression].userData.eyesClosed; },
     setExpression(name) { for (const [k, g] of Object.entries(heads)) g.visible = k === name; state.expression = name; },
     lookAt(yaw = 0, pitch = 0) { for (const e of eyes) e.rotation.set(-pitch, yaw, 0); },
   };
