@@ -1,6 +1,6 @@
 # 공통 스크립트: THANK YOU, WARREN
 
-워런 버핏(1930. 8. 30 – 2026. 12. 1) 추모 영상. 같은 스크립트를 Remotion, Manim, SVG/GSAP 세 도구로 각각 구현해 비교한다.
+워런 버핏(1930. 8. 30 – 2026. 12. 1) 추모 영상. 처음에는 같은 스크립트를 Remotion, Manim, SVG/GSAP 세 도구로 구현해 비교하려 했고, 캐릭터 품질을 높이는 과정에서 three.js 구현([`three/`](../three))을 먼저 완성했다.
 
 - 규격: 1920×1080, 30fps, 60초(1800프레임), 무음
 - 기계가 읽는 원본: [`shared/script.json`](../shared/script.json) (장면 경계, 자막 문구, 등장 프레임, 색상, 글꼴)
@@ -31,7 +31,9 @@
 6. **굵은 잉크선**: 윤곽선이 2~3프레임마다 살짝 떨린다.
 7. **S7은 예외**: 추모 장면이므로 글리치, 효과음, 빠른 동작을 쓰지 않는다.
 
-색상은 `script.json`의 `palette`만 쓴다.
+색상은 `script.json`의 `palette`를 기본으로 한다. three.js 구현은 영화에 더 가깝게 짙은 보라·자홍·청록 쪽으로 옮긴 팔레트(`three/src/film/gfx.js`의 `C`)를 쓴다.
+
+three.js 구현에서 달라진 점: S2의 소년 캐릭터 대신 1930년 오마하 풍경 칸을 쓰고, 노년 캐릭터는 평면 그림이 아니라 3D 조형에 만화 처리를 입힌 것이다.
 
 ## 사실 확인
 
@@ -53,8 +55,9 @@
 
 ```
 shared/      공통 스크립트, 그림, 글꼴
-remotion/    Remotion 구현
-manim/       Manim 구현
-svg-gsap/    SVG + GSAP 구현
+three/       three.js 구현 (3D 캐릭터 + 2D 만화 그래픽)
+remotion/    Remotion 구현 (예정)
+manim/       Manim 구현 (예정)
+svg-gsap/    SVG + GSAP 구현 (예정)
 out/         렌더된 MP4 (깃에 올리지 않음, 구글 드라이브에 보관)
 ```
