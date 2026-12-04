@@ -74,6 +74,7 @@ uniform vec3 pal[56];
 uniform vec3 inkC, pinkC, pinkHotC, cyanC, blushC;
 uniform float dotSize, band, lineW, hatchOn, offsetInk, seed, k, bodyScale, facets, eyeArc;
 uniform vec3 eyeC;
+uniform vec4 mouthL;   // 다문 입의 선: 가운데 높이, 입꼬리가 올라가는 양, 반폭, 켜짐
 uniform vec3 bodyAnchor;
 in vec2 vUv; out vec4 outColor;
 
@@ -92,6 +93,20 @@ float wobbleAt(vec2 uv) {
 }
 float valueAt(vec2 uv) { return texture(tLight, uv).r * 0.85 + texture(tG1, uv).a * 0.15 + wobbleAt(uv); }
 
+// 색 조명 띠: 빛이 오는 쪽으로 몇 픽셀 가면 바깥(또는 훨씬 먼 곳)인 자리에만 칠한다. x=분홍(오른쪽), y=청록(왼쪽)
+vec2 rimAt(vec2 uv) {
+  float z0 = texture(tG2, uv).r; vec2 px = 1.0 / res;
+  float wv = 0.75 + 0.5 * vnoise(uv * res / (36.0 * k) + seed * 0.7);
+  vec2 r = vec2(0.0);
+  for (int i = 1; i <= 3; i++) {
+    float t = float(i) / 3.0;
+    vec2 sp = uv + vec2(17.0, 5.0) * t * wv * k * px, sc = uv + vec2(-10.0, 3.0) * t * wv * k * px;
+    if (matAt(sp) < 0.5 || texture(tG2, sp).r - z0 > 0.30) r.x = max(r.x, i == 1 ? 2.0 : 1.0);
+    if (matAt(sc) < 0.5 || texture(tG2, sc).r - z0 > 0.30) r.y = 1.0;
+  }
+  return r;
+}
+
 // 3D 정보에서 잉크선을 뽑는다: 재질 경계, 깊이 단차, 주름(법선 꺾임), 그림자 쪽 윤곽
 float inkAt(vec2 uv0) {
   vec2 px = 1.0 / res;
@@ -101,9 +116,7 @@ float inkAt(vec2 uv0) {
   if (m0 < 0.5) return 0.0;
   vec3 n0 = normalize(c0.xyz); float z0 = texture(tG2, uv).r;
   float val = valueAt(uv);
-  float fres = pow(1.0 - clamp(n0.z, 0.0, 1.0), 2.0);
-  float rimLit = step(0.2, fres * clamp(dot(n0, normalize(vec3(0.92, 0.15, -0.36))) + 0.35, 0.0, 1.0))
-               + step(0.25, fres * clamp(dot(n0, normalize(vec3(-0.93, 0.22, -0.30))) + 0.25, 0.0, 1.0));
+  vec2 rm = rimAt(uv); float rimLit = rm.x + rm.y;
   float r = (val < 0.34 ? 2.6 : 1.5) * k * lineW;
   float crease = m0 == 4.0 ? 0.55 : 0.80;
   float e = 0.0;
@@ -166,12 +179,10 @@ void main() {
     if (tone == 1 && ao < 0.55 && m == 1.0 && fract((fc.x - fc.y) / (8.0 * k)) < 0.22) col = mix(col, inkC, 0.6);
   }
   if (m != 5.0 && m != 2.0) {                                // 림라이트
-    float fres = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.0);
-    float rp = fres * clamp(dot(n, normalize(vec3(0.92, 0.15, -0.36))) + 0.35, 0.0, 1.0) + wob * 0.4;
-    float rc = fres * clamp(dot(n, normalize(vec3(-0.93, 0.22, -0.30))) + 0.25, 0.0, 1.0) + wob * 0.4;
-    if (rc > 0.30) col = cyanC;
-    if (rp > 0.26) col = pinkC;
-    if (rp > 0.52) col = pinkHotC;
+    vec2 rm = rimAt(vUv);
+    if (rm.y > 0.5) col = cyanC;
+    if (rm.x > 0.5) col = pinkC;
+    if (rm.x > 1.5) col = pinkHotC;
   }
   if (m == 5.0) col = inkC;
   if (m == 1.0) {                                            // 형태 위에 그리는 선: 이마 주름, 눈가 주름
@@ -195,6 +206,13 @@ void main() {
     vec3 p = g1.xyz; float ax = abs(p.x) - eyeC.x;
     float dy = p.y - (eyeC.y - 0.045 + 0.06 * (1.0 - (ax / 0.12) * (ax / 0.12)));
     if (p.z > 0.4 && abs(ax) < 0.12 && abs(dy) < 0.013 * (1.0 - 0.5 * abs(ax) / 0.12)) line = 1.0;
+  }
+  if (m == 1.0 && mouthL.w > 0.5) {                          // 다문 입: 미소 곡선 하나와 입꼬리 주름
+    vec3 p = g1.xyz; float ax = abs(p.x), xt = ax / mouthL.z;
+    float dy = p.y - (mouthL.x + mouthL.y * xt * xt);
+    if (p.z > 0.4 && xt < 1.0 && abs(dy) < 0.014 * (1.0 - 0.55 * xt)) line = 1.0;
+    float cx = ax - mouthL.z, cy = p.y - (mouthL.x + mouthL.y);
+    if (p.z > 0.3 && abs(cx - 0.02 + 0.6 * cy * cy / 0.07) < 0.008 && abs(cy) < 0.07) line = 1.0;
   }
   if (m == 4.0) {                                            // 머리카락 결: 빗질 방향을 따라 끊어지는 붓선
     vec3 p = g1.xyz; float ax = abs(p.x);
@@ -271,7 +289,7 @@ export class Stylizer {
         tLight: { value: this.light.texture }, res: { value: this.size }, pal: { value: [] },
         inkC: { value: null }, pinkC: { value: null }, pinkHotC: { value: null }, cyanC: { value: null }, blushC: { value: null },
         dotSize: { value: 9 }, band: { value: 0.24 }, lineW: { value: 1 }, hatchOn: { value: 1 }, offsetInk: { value: 1 },
-        seed: { value: 1 }, k: { value: width / 1000 }, bodyScale: { value: 1 }, facets: { value: 0 }, eyeArc: { value: 0 }, eyeC: { value: new THREE.Vector3(0.3, 0.08, 0.8) },
+        seed: { value: 1 }, k: { value: width / 1000 }, bodyScale: { value: 1 }, facets: { value: 0 }, eyeArc: { value: 0 }, mouthL: { value: new THREE.Vector4(0, 0, 1, 0) }, eyeC: { value: new THREE.Vector3(0.3, 0.08, 0.8) },
         bodyAnchor: { value: new THREE.Vector3(0, -1.30, -0.15) },
       },
     });
@@ -302,7 +320,8 @@ export class Stylizer {
   }
 
   // seed는 2프레임에 한 번 바꾼다 (선이 끓는 느낌)
-  render(scene, camera, { seed = 1, bodyScale = 1, target = null, eyeArc = 0, eyeC = null } = {}) {
+  render(scene, camera, { seed = 1, bodyScale = 1, target = null, eyeArc = 0, eyeC = null, mouthL = null } = {}) {
+    if (mouthL) this.paintMat.uniforms.mouthL.value.fromArray(mouthL);
     this.paintMat.uniforms.eyeArc.value = eyeArc; if (eyeC) this.paintMat.uniforms.eyeC.value.fromArray(eyeC);
     const r = this.renderer;
     scene.overrideMaterial = null;

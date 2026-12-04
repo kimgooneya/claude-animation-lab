@@ -46,7 +46,7 @@ window.draw = (opts = {}) => {
   character.head.rotation.set(THREE.MathUtils.degToRad(o.headPitch), THREE.MathUtils.degToRad(o.headYaw), 0);
   character.setExpression(o.expr);
   if (o.preset) stylizer.setPreset(o.preset);
-  stylizer.render(scene, camera, { seed: 1 + Math.floor(o.frame / 2) * 0.37, bodyScale: character.bodyScale, eyeArc: character.eyesClosed, eyeC: character.eyeC });
+  stylizer.render(scene, camera, { seed: 1 + Math.floor(o.frame / 2) * 0.37, bodyScale: character.bodyScale, eyeArc: character.eyesClosed, eyeC: character.eyeC, mouthL: character.mouthL });
 };
 window.draw();
 window.READY = true;

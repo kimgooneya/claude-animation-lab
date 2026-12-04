@@ -81,6 +81,8 @@ export async function buildCharacter(expressions = ['smile']) {
     const grp = new THREE.Group();
     grp.add(mesh(geos.skin, MAT.skin), mesh(geos.teeth, MAT.teeth));
     grp.userData.eyesClosed = manifest.params.eyes_closed > 0.5 ? 1 : 0;
+    const pm = manifest.params, shut = pm.mouth_open === 0 && pm.teeth_show < 0.3;
+    grp.userData.mouthL = [-0.60 - 0.02 * pm.mouth_open, 0.12 * pm.smile, 0.37, shut ? 1 : 0];   // model.py의 _mouth와 같은 식
     grp.visible = false;
     head.add(grp);
     heads[name] = grp;
@@ -98,6 +100,7 @@ export async function buildCharacter(expressions = ['smile']) {
   const api = {
     root, head, body, eyes, bodyScale: first.manifest.params.body, eyeC: first.manifest.eye.center,
     get eyesClosed() { return heads[state.expression].userData.eyesClosed; },
+    get mouthL() { return heads[state.expression].userData.mouthL; },
     setExpression(name) { for (const [k, g] of Object.entries(heads)) g.visible = k === name; state.expression = name; },
     lookAt(yaw = 0, pitch = 0) { for (const e of eyes) e.rotation.set(-pitch, yaw, 0); },
   };
