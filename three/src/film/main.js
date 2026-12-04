@@ -30,6 +30,9 @@ window.renderFrame = (f) => {
   const sc = SCENES.find(s => f >= s.from && f < s.to) || SCENES[SCENES.length - 1];
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.save();
+  // 카메라: 장면마다 아주 느리게 다가간다 (그림은 끊기고 카메라는 부드럽게)
+  const z = 1 + (sc.calm ? 0.025 : 0.04) * (f - sc.from) / (sc.to - sc.from);
+  ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
   sc.draw(ctx, f - sc.from, env);
   ctx.restore();
   // 장면이 바뀌는 순간 3프레임 동안 화면이 깨진다

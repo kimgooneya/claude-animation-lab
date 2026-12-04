@@ -31,7 +31,7 @@ const grab = (p, f, type, q) => p.evaluate(([f, type, q]) => { window.renderFram
 async function renderRange(port, from, to, out, id) {
   const { b, p } = await openPage(port);
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', '30', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', '30', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
   for (let f = from; f < to; f++) {
     const buf = Buffer.from(await grab(p, f, 'image/jpeg', 0.96), 'base64');

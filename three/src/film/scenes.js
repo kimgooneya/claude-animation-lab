@@ -316,15 +316,18 @@ function s4(ctx, lf, env) {
     ctx.restore();
     curve(SPX, C.cyan, C.teal);
     curve(BRK, C.yellow, C.orange);
-    const head = (end, color, name, dy) => {
+    // 곡선 끝의 이름표: 버크셔는 곡선 왼쪽 위, S&P는 머리 오른쪽 (최종 수치가 찍히기 직전에 사라진다)
+    const head = (end, color, name, above) => {
       const v = Math.pow(end, T / 60), x = px(T), y = py(v);
       ctx.beginPath(); ctx.arc(x, y, 17, 0, TAU); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.ink; ctx.stroke();
       const num = v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1);
-      text(ctx, `${num}배`, x - 34, y + dy, { font: F.ko, size: 66, weight: 400, fill: color, stroke: C.ink, lw: 14, align: 'right' });
-      text(ctx, name, x - 36, y + dy - 64, { font: F.body, size: 34, weight: 800, fill: C.paper, stroke: C.ink, lw: 9, align: 'right' });
+      const lx = above ? Math.max(x - 34, X0 + 360) : x + 32, ly = above ? Math.min(y - 30, Y0 - 112) : Math.min(y + 26, Y0 - 16);
+      const o = { align: above ? 'right' : 'left', alpha: above ? 1 : 1 - prog(lf, 256, 266) };
+      text(ctx, `${num}배`, lx, ly, { font: F.ko, size: 66, weight: 400, fill: color, stroke: C.ink, lw: 14, ...o });
+      text(ctx, name, lx, ly - 64, { font: F.body, size: 34, weight: 800, fill: C.paper, stroke: C.ink, lw: 9, ...o });
     };
-    head(SPX, C.cyan, 'S&P 500', 150);
-    head(BRK, C.yellow, '버크셔 해서웨이', -30);
+    head(SPX, C.cyan, 'S&P 500', false);
+    head(BRK, C.yellow, '버크셔 해서웨이', true);
   }
 
   // 최종 수치
@@ -335,7 +338,7 @@ function s4(ctx, lf, env) {
     text(ctx, val, 1388, y + 112, { font: F.ko, size: 112, weight: 400, fill: color, stroke: C.ink, lw: 20, drop: { dx: 8, dy: 8, color: C.magenta }, scale: lerp(2.2, 1, p), misreg: land >= 0 && land < 5 ? 14 : 0, alpha: prog(lf, at, at + 3) });
   };
   stat(270, 330, '버크셔 해서웨이', '연 19.9%', C.yellow);
-  stat(290, 540, 'S&P 500', '연 10.4%', C.cyan);
+  stat(290, 540, 'S&P 500 · 392배', '연 10.4%', C.cyan);
   if (lf >= 310) {
     const ps = ease.back(prog(twos(lf), 310, 322));
     ctx.save(); ctx.translate(1630, 800); ctx.scale(ps, ps); ctx.rotate(-0.035);
@@ -348,7 +351,7 @@ function s4(ctx, lf, env) {
 }
 
 // ============ S5 말 (1110–1410) ============
-function quoteScene(ctx, lf, env, { bg, dots, en, ko, src, enSize, accent }) {
+function quoteScene(ctx, lf, env, { bg, dots, en, ko, src, enSize, accent, stay = false }) {
   fill(ctx, bg);
   halftone(ctx, { size: 24, color: dots, r: (x, y) => 0.85 - Math.hypot(x - 430, y - 620) / 900 });
   burst(ctx, 430, 640, { n: 24, colors: ['rgba(255,255,255,0)', 'rgba(255,255,255,0.22)'], rot: twos(lf) * 0.006 });
@@ -356,7 +359,7 @@ function quoteScene(ctx, lf, env, { bg, dots, en, ko, src, enSize, accent }) {
   const words = en.split(/\s+/);
   const shown = Math.min(words.length, Math.max(0, Math.floor((lf - 10) / 4) + 1));
   const speaking = lf >= 10 && shown < words.length + 2 && lf < 10 + words.length * 4 + 6;
-  const pc = ease.back(prog(twos(lf), 0, 14));
+  const pc = stay ? 1 : ease.back(prog(twos(lf), 0, 14));       // 두 번째 명언에서는 자리를 지킨다
   env.char(ctx, lf, {
     x: 450, y: 1090 + (1 - pc) * 700, h: 1060,
     yaw: 30 + Math.sin(twos(lf) * 0.05) * 3, headYaw: speaking ? Math.sin(twos(lf) * 0.23) * 4 : 0, headPitch: speaking ? Math.sin(twos(lf) * 0.4) * 2.5 : 0,
@@ -394,7 +397,7 @@ function quoteScene(ctx, lf, env, { bg, dots, en, ko, src, enSize, accent }) {
 }
 function s5(ctx, lf, env) {
   if (lf < 150) quoteScene(ctx, lf, env, { bg: C.yellow, dots: C.orange, accent: C.magenta, enSize: 96, en: 'Price is what you pay.\nValue is what you get.', ko: '가격은 지불하는 것이고, 가치는 얻는 것이다.', src: '2008년 주주 서한' });
-  else quoteScene(ctx, lf - 150, env, { bg: C.magenta, dots: C.purple, accent: C.violet, enSize: 88, en: 'Be fearful when\nothers are greedy,\nand be greedy when\nothers are fearful.', ko: '남들이 탐욕스러울 때 두려워하고, 남들이 두려워할 때 탐욕스러워져라.', src: '2008년 뉴욕타임스 기고' });
+  else quoteScene(ctx, lf - 150, env, { stay: true, bg: C.magenta, dots: C.purple, accent: C.violet, enSize: 88, en: 'Be fearful when\nothers are greedy,\nand be greedy when\nothers are fearful.', ko: '남들이 탐욕스러울 때 두려워하고, 남들이 두려워할 때 탐욕스러워져라.', src: '2008년 뉴욕타임스 기고' });
 }
 
 // ============ S6 나눔과 퇴장 (1410–1620) ============
