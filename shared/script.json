@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "title": "THANK YOU, WARREN — 워런 버핏 추모 영상",
+    "width": 1920, "height": 1080, "fps": 30, "durationFrames": 1800, "audio": false
+  },
+  "palette": {
+    "ink": "#0d0d12", "paper": "#fbfbf6", "yellow": "#ffd400", "magenta": "#ff2e88",
+    "cyan": "#19c3f5", "red": "#e4002b", "navy": "#1b1f3b", "purple": "#3a1050",
+    "green": "#1f8a70", "lime": "#b6f24a", "orange": "#ff9d3c"
+  },
+  "fonts": {
+    "displayEn": {"family": "Bangers", "file": "shared/fonts/Bangers-Regular.ttf", "use": "영문 큰 제목, 효과음"},
+    "displayKo": {"family": "Black Han Sans", "file": "shared/fonts/BlackHanSans-Regular.ttf", "use": "한글 큰 제목, 숫자"},
+    "bodyKo": {"family": "Gothic A1", "files": ["shared/fonts/GothicA1-Bold.ttf", "shared/fonts/GothicA1-ExtraBold.ttf"], "use": "한글 본문, 캡션"},
+    "bodyEn": {"family": "Comic Neue", "file": "shared/fonts/ComicNeue-Bold.ttf", "use": "영문 인용문 본문"}
+  },
+  "art": {
+    "elder": "shared/art/buffett-elder.svg", "boy": "shared/art/buffett-boy.svg",
+    "certificate": "shared/art/prop-certificate.svg", "mill": "shared/art/prop-mill.svg", "tree": "shared/art/prop-tree.svg"
+  },
+  "scenes": [
+    {
+      "id": "S1", "name": "타이틀", "from": 0, "to": 180, "bg": "ink → yellow burst",
+      "beats": [
+        {"from": 0, "to": 20, "do": "검은 화면 중앙에서 하프톤 점이 퍼져 나온다"},
+        {"from": 20, "to": 90, "do": "제목이 화면에 내리꽂힌다. 착지 순간 2~3프레임 CMYK 어긋남(글리치)"},
+        {"from": 60, "to": 180, "do": "노란 집중선 폭발과 함께 노년 캐릭터가 오른쪽에 튀어나온다. 캡션 상자 등장"}
+      ],
+      "text": [
+        {"role": "title", "font": "displayEn", "value": "WARREN BUFFETT"},
+        {"role": "years", "font": "displayKo", "value": "1930 – 2026"},
+        {"role": "caption", "font": "bodyKo", "value": "오마하의 현인"}
+      ],
+      "art": ["elder"]
+    },
+    {
+      "id": "S2", "name": "시작", "from": 180, "to": 450, "bg": "magenta / cyan 패널",
+      "beats": [
+        {"from": 180, "to": 300, "do": "패널 1이 기울어진 채 밀려 들어온다. 소년 캐릭터 등장, 캡션"},
+        {"from": 300, "to": 450, "do": "패널 2: 주식 증서가 날아와 소년 옆에 꽂힌다. 효과음 글자 BUY! 폭발"}
+      ],
+      "text": [
+        {"role": "caption1", "font": "bodyKo", "value": "1930년 8월 30일 · 네브래스카 오마하", "at": 190},
+        {"role": "big", "font": "displayKo", "value": "1942 · 열한 살", "at": 300},
+        {"role": "caption2", "font": "bodyKo", "value": "첫 주식을 사다", "at": 320},
+        {"role": "note", "font": "bodyKo", "value": "시티즈 서비스 우선주 3주", "at": 350},
+        {"role": "sfx", "font": "displayEn", "value": "BUY!", "at": 330}
+      ],
+      "art": ["boy", "certificate"]
+    },
+    {
+      "id": "S3", "name": "버크셔 해서웨이", "from": 450, "to": 750, "bg": "cyan → 패널 벽",
+      "beats": [
+        {"from": 450, "to": 570, "do": "섬유 공장이 바닥에서 솟는다. 굴뚝 연기는 2프레임 간격으로 뚝뚝 끊겨 움직인다"},
+        {"from": 570, "to": 750, "do": "화면이 만화 칸 4개로 쪼개지며 사업 분야 태그가 한 칸씩 쾅쾅 찍힌다. 효과음 WHOOSH"}
+      ],
+      "text": [
+        {"role": "big", "font": "displayKo", "value": "1965", "at": 455},
+        {"role": "caption1", "font": "bodyKo", "value": "버크셔 해서웨이 경영권 인수", "at": 470},
+        {"role": "note", "font": "bodyKo", "value": "기울어 가던 섬유 회사", "at": 500},
+        {"role": "tags", "font": "displayKo", "value": ["보험", "철도", "에너지", "소비재"], "at": [585, 610, 635, 660]},
+        {"role": "caption2", "font": "bodyKo", "value": "섬유 공장을 세계적인 지주회사로", "at": 680},
+        {"role": "sfx", "font": "displayEn", "value": "WHOOSH", "at": 570}
+      ],
+      "art": ["mill"]
+    },
+    {
+      "id": "S4", "name": "복리의 힘", "from": 750, "to": 1110, "bg": "navy + 하프톤",
+      "beats": [
+        {"from": 750, "to": 810, "do": "제목과 좌표축 등장 (가로 1965~2024, 세로 로그 눈금 1배·10배·100배·1,000배·10,000배)"},
+        {"from": 810, "to": 1020, "do": "두 곡선이 왼쪽에서 오른쪽으로 그려진다. 곡선 끝에 배수 숫자가 따라붙어 올라간다"},
+        {"from": 1020, "to": 1110, "do": "최종 수치가 큰 글자로 찍힌다. 각주 등장"}
+      ],
+      "chart": {
+        "xStart": 1965, "xEnd": 2024, "years": 60, "scale": "log10",
+        "series": [
+          {"name": "버크셔 해서웨이", "color": "yellow", "endMultiple": 55023.84, "cagr": "19.9%", "totalGain": "5,502,284%"},
+          {"name": "S&P 500", "color": "cyan", "endMultiple": 391.54, "cagr": "10.4%", "totalGain": "39,054%"}
+        ],
+        "formula": "value(t) = endMultiple ^ (t / 60), t = 0..60 (연복리 환산 곡선, 연도별 등락은 생략)"
+      },
+      "text": [
+        {"role": "title", "font": "displayKo", "value": "복리의 힘", "at": 750},
+        {"role": "subtitle", "font": "displayEn", "value": "THE POWER OF COMPOUNDING", "at": 760},
+        {"role": "stat1", "font": "displayKo", "value": "버크셔 해서웨이  연 19.9%", "at": 1020},
+        {"role": "stat2", "font": "displayKo", "value": "S&P 500  연 10.4%", "at": 1040},
+        {"role": "stat3", "font": "displayKo", "value": "5,502,284%  vs  39,054%", "at": 1060},
+        {"role": "footnote", "font": "bodyKo", "value": "1965–2024 누적 수익률 · 버크셔 해서웨이 2024 연차보고서", "at": 1070}
+      ]
+    },
+    {
+      "id": "S5", "name": "말", "from": 1110, "to": 1410, "bg": "yellow → magenta",
+      "beats": [
+        {"from": 1110, "to": 1260, "do": "말풍선 1이 튀어나온다. 영어 원문이 단어 단위로 찍히고 아래에 한글 번역. 한쪽에 노년 캐릭터"},
+        {"from": 1260, "to": 1410, "do": "배경색이 바뀌며 말풍선 2로 교체. 같은 방식"}
+      ],
+      "text": [
+        {"role": "quote1En", "font": "bodyEn", "value": "Price is what you pay. Value is what you get.", "at": 1120},
+        {"role": "quote1Ko", "font": "bodyKo", "value": "가격은 지불하는 것이고, 가치는 얻는 것이다.", "at": 1170},
+        {"role": "quote1Src", "font": "bodyKo", "value": "2008년 주주 서한", "at": 1190},
+        {"role": "quote2En", "font": "bodyEn", "value": "Be fearful when others are greedy, and be greedy when others are fearful.", "at": 1270},
+        {"role": "quote2Ko", "font": "bodyKo", "value": "남들이 탐욕스러울 때 두려워하고, 남들이 두려워할 때 탐욕스러워져라.", "at": 1320},
+        {"role": "quote2Src", "font": "bodyKo", "value": "2008년 뉴욕타임스 기고", "at": 1340}
+      ],
+      "art": ["elder"]
+    },
+    {
+      "id": "S6", "name": "나눔과 퇴장", "from": 1410, "to": 1620, "bg": "lime / green",
+      "beats": [
+        {"from": 1410, "to": 1530, "do": "나무가 뚝뚝 끊기는 동작으로 자라난다. 기빙 플레지 문구"},
+        {"from": 1530, "to": 1620, "do": "칸이 넘어가듯 전환, 은퇴 문구가 조용히 찍힌다"}
+      ],
+      "text": [
+        {"role": "big", "font": "displayKo", "value": "2010 · 기빙 플레지", "at": 1415},
+        {"role": "caption1", "font": "bodyKo", "value": "“재산의 99% 이상을 사회에 환원하겠다”", "at": 1445},
+        {"role": "big2", "font": "displayKo", "value": "2025", "at": 1530},
+        {"role": "caption2", "font": "bodyKo", "value": "60년 만에 CEO 자리에서 물러나다", "at": 1545}
+      ],
+      "art": ["tree"]
+    },
+    {
+      "id": "S7", "name": "작별", "from": 1620, "to": 1800, "bg": "navy, 차분하게",
+      "beats": [
+        {"from": 1620, "to": 1680, "do": "움직임이 잦아든다. 어두운 남색 배경에 은은한 하프톤. 노년 캐릭터가 가운데에 천천히 나타난다"},
+        {"from": 1660, "to": 1780, "do": "작별 문구가 차례로 나타난다. 글리치와 효과음 글자는 쓰지 않는다"},
+        {"from": 1780, "to": 1800, "do": "검은 화면으로 페이드 아웃"}
+      ],
+      "text": [
+        {"role": "title", "font": "displayEn", "value": "THANK YOU, WARREN", "at": 1665},
+        {"role": "dates", "font": "displayKo", "value": "1930. 8. 30 – 2026. 12. 1", "at": 1700},
+        {"role": "caption", "font": "bodyKo", "value": "오마하의 현인, 편히 잠드소서", "at": 1725}
+      ],
+      "art": ["elder"]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <g id="body">
+    <path id="suit" d="M 30 720 C 40 620 70 575 130 558 L 240 520 L 360 520 L 470 558 C 530 575 560 620 570 720 Z" fill="#1b1f3b" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+    <path id="suit-rim" d="M 30 720 C 40 620 70 575 130 558 L 170 545 C 110 590 85 640 78 720 Z" fill="#19c3f5"/>
+    <path id="suit-shadow" d="M 470 558 C 530 575 560 620 570 720 L 470 720 C 480 650 480 600 430 545 Z" fill="#3a1050"/>
+    <polygon id="shirt" points="238,516 362,516 334,720 266,720" fill="#fbfbf6" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <polygon id="lapel-l" points="238,516 196,566 262,720 290,720 258,606" fill="#2a3166" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <polygon id="lapel-r" points="362,516 404,566 338,720 310,720 342,606" fill="#2a3166" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <polygon id="tie" points="288,594 312,594 328,720 272,720" fill="#e4002b" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <polygon id="tie-shadow" points="302,594 312,594 328,720 306,720" fill="#9b0033"/>
+    <polygon id="tie-knot" points="280,560 320,560 313,596 287,596" fill="#e4002b" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <polygon id="collar-l" points="240,500 300,562 260,592 226,528" fill="#fbfbf6" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <polygon id="collar-r" points="360,500 300,562 340,592 374,528" fill="#fbfbf6" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <g id="head">
+    <path id="neck" d="M 248 440 L 352 440 L 360 505 L 300 560 L 240 505 Z" fill="#e39a7e" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <path id="ear-l" d="M 200 290 C 168 270 158 310 170 345 C 178 370 196 372 204 356 Z" fill="#f6c9a8" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <path id="ear-r" d="M 400 290 C 432 270 442 310 430 345 C 422 370 404 372 396 356 Z" fill="#e8848f" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <path id="face" d="M 196 290 C 190 200 240 142 300 142 C 360 142 410 200 404 290 C 408 350 406 400 388 442 C 368 484 336 508 300 508 C 264 508 232 484 212 442 C 194 400 192 350 196 290 Z" fill="#f6c9a8" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+    <path id="face-shadow" d="M 366 170 C 400 205 407 255 404 290 C 408 350 406 400 388 442 C 368 484 336 508 300 508 C 336 486 356 448 360 404 C 352 362 364 330 372 300 C 380 262 378 215 366 170 Z" fill="#e8848f"/>
+    <path id="face-rim" d="M 199 300 C 194 350 196 400 214 440 C 226 466 240 482 256 494 C 232 466 218 430 214 392 C 210 360 208 330 208 300 Z" fill="#8fe6ff"/>
+    <path id="hair" d="M 190 292 C 170 196 214 118 302 110 C 392 102 436 188 410 292 C 408 250 398 216 376 196 C 340 180 300 176 262 190 C 226 204 204 244 190 292 Z" fill="#f7f7f2" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+    <path id="hair-shadow" d="M 352 118 C 410 138 430 210 410 292 C 408 250 398 216 376 196 C 360 188 344 184 328 181 C 350 165 358 142 352 118 Z" fill="#b9a7e6"/>
+    <path id="hair-line-1" d="M 232 150 C 262 134 300 132 338 144" fill="none" stroke="#0d0d12" stroke-width="4" stroke-linecap="round"/>
+    <path id="hair-line-2" d="M 216 186 C 246 160 290 152 330 160" fill="none" stroke="#0d0d12" stroke-width="4" stroke-linecap="round"/>
+    <path id="wrinkle-1" d="M 248 222 C 280 214 320 214 352 222" fill="none" stroke="#0d0d12" stroke-width="3.5" stroke-linecap="round"/>
+    <path id="wrinkle-2" d="M 260 240 C 286 234 314 234 340 240" fill="none" stroke="#0d0d12" stroke-width="3.5" stroke-linecap="round"/>
+    <path id="brow-l" d="M 208 268 C 226 240 268 236 290 258 C 270 254 240 256 214 276 Z" fill="#f7f7f2" stroke="#0d0d12" stroke-width="5" stroke-linejoin="round"/>
+    <path id="brow-r" d="M 392 268 C 374 240 332 236 310 258 C 330 254 360 256 386 276 Z" fill="#f7f7f2" stroke="#0d0d12" stroke-width="5" stroke-linejoin="round"/>
+    <path id="eye-l" d="M 232 306 C 240 292 258 292 266 306 C 256 300 242 300 232 306 Z" fill="#0d0d12" stroke="#0d0d12" stroke-width="5" stroke-linejoin="round"/>
+    <path id="eye-r" d="M 334 306 C 342 292 360 292 368 306 C 358 300 344 300 334 306 Z" fill="#0d0d12" stroke="#0d0d12" stroke-width="5" stroke-linejoin="round"/>
+    <path id="crow-l" d="M 214 312 L 204 318 M 216 322 L 208 330" fill="none" stroke="#0d0d12" stroke-width="3" stroke-linecap="round"/>
+    <path id="crow-r" d="M 386 312 L 396 318 M 384 322 L 392 330" fill="none" stroke="#0d0d12" stroke-width="3" stroke-linecap="round"/>
+    <rect id="lens-l" x="204" y="270" width="88" height="68" rx="24" ry="24" fill="#ffffff" fill-opacity="0.28" stroke="#2a1710" stroke-width="9"/>
+    <rect id="lens-r" x="308" y="270" width="88" height="68" rx="24" ry="24" fill="#ffffff" fill-opacity="0.28" stroke="#2a1710" stroke-width="9"/>
+    <path id="glint-l" d="M 222 284 L 244 284 L 226 310 Z" fill="#ffffff" fill-opacity="0.85"/>
+    <path id="glint-r" d="M 326 284 L 348 284 L 330 310 Z" fill="#ffffff" fill-opacity="0.85"/>
+    <path id="bridge" d="M 292 296 C 296 286 304 286 308 296" fill="none" stroke="#2a1710" stroke-width="8" stroke-linecap="round"/>
+    <path id="temple-l" d="M 204 292 L 186 300" fill="none" stroke="#2a1710" stroke-width="8" stroke-linecap="round"/>
+    <path id="temple-r" d="M 396 292 L 414 300" fill="none" stroke="#2a1710" stroke-width="8" stroke-linecap="round"/>
+    <path id="nose" d="M 290 332 C 284 356 268 366 276 382 C 286 396 314 396 324 382 C 330 370 324 360 316 352" fill="none" stroke="#0d0d12" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="smile-line-l" d="M 262 378 C 238 394 228 416 236 436" fill="none" stroke="#0d0d12" stroke-width="4.5" stroke-linecap="round"/>
+    <path id="smile-line-r" d="M 338 378 C 362 394 372 416 364 436" fill="none" stroke="#0d0d12" stroke-width="4.5" stroke-linecap="round"/>
+    <path id="mouth" d="M 244 418 C 272 432 328 432 356 418 C 340 462 260 462 244 418 Z" fill="#7a1230" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <path id="teeth" d="M 254 424 C 280 434 320 434 346 424 C 340 438 326 444 300 444 C 274 444 260 438 254 424 Z" fill="#fbfbf6"/>
+    <path id="chin" d="M 280 482 C 293 490 307 490 320 482" fill="none" stroke="#0d0d12" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

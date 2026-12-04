@@ -1,0 +1,10 @@
+node_modules/
+out/
+media/
+__pycache__/
+*.mp4
+*.mov
+*.webm
+frames/
+shared/fonts/*.ttf
+.venv/

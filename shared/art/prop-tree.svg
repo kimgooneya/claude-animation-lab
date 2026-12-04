@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" width="480" height="560">
+  <path id="trunk" d="M 214 540 C 226 460 222 400 210 330 L 270 330 C 258 400 254 460 266 540 Z" fill="#6b3a1e" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+  <path id="trunk-shadow" d="M 246 330 L 270 330 C 258 400 254 460 266 540 L 244 540 C 238 460 240 400 246 330 Z" fill="#3d1a3e"/>
+  <path id="crown" d="M 240 30 C 320 20 380 70 384 130 C 440 150 460 220 420 270 C 400 330 320 360 260 340 C 200 372 110 350 84 290 C 24 260 20 180 76 146 C 80 80 160 30 240 30 Z" fill="#1f8a70" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+  <path id="crown-light" d="M 240 30 C 160 30 80 80 76 146 C 40 168 30 210 44 246 C 60 190 100 170 126 166 C 130 110 190 62 260 60 C 252 48 246 38 240 30 Z" fill="#b6f24a"/>
+  <path id="crown-shadow" d="M 384 130 C 440 150 460 220 420 270 C 400 330 320 360 260 340 C 320 330 370 290 380 240 C 400 210 398 166 384 130 Z" fill="#12406b"/>
+  <path id="ground" d="M 60 540 L 420 540" fill="none" stroke="#0d0d12" stroke-width="8" stroke-linecap="round"/>
+</svg>

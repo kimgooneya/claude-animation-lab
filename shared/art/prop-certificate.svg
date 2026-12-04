@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+  <rect id="paper" x="10" y="10" width="380" height="260" fill="#fff6d6" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+  <rect id="border" x="30" y="30" width="340" height="220" fill="none" stroke="#1f8a70" stroke-width="5"/>
+  <rect id="title-bar" x="90" y="52" width="220" height="30" fill="#1f8a70"/>
+  <path id="lines" d="M 70 110 L 330 110 M 70 136 L 330 136 M 70 162 L 250 162" fill="none" stroke="#0d0d12" stroke-width="5" stroke-linecap="round"/>
+  <circle id="seal" cx="310" cy="200" r="30" fill="#e4002b" stroke="#0d0d12" stroke-width="5"/>
+  <circle id="seal-inner" cx="310" cy="200" r="17" fill="none" stroke="#fff6d6" stroke-width="4"/>
+  <path id="signature" d="M 70 214 C 90 190 100 232 120 208 C 136 190 146 226 166 206 L 200 206" fill="none" stroke="#0d0d12" stroke-width="4" stroke-linecap="round"/>
+</svg>

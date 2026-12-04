@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <g id="body">
+    <path id="sweater" d="M 70 720 C 80 640 110 600 170 585 L 250 560 L 350 560 L 430 585 C 490 600 520 640 530 720 Z" fill="#1f8a70" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+    <path id="sweater-rim" d="M 70 720 C 80 640 110 600 170 585 L 200 576 C 150 620 125 665 118 720 Z" fill="#19c3f5"/>
+    <path id="sweater-shadow" d="M 430 585 C 490 600 520 640 530 720 L 440 720 C 448 670 440 620 400 576 Z" fill="#12406b"/>
+    <polygon id="collar-l" points="250,548 300,600 262,622 232,574" fill="#fbfbf6" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <polygon id="collar-r" points="350,548 300,600 338,622 368,574" fill="#fbfbf6" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <g id="head">
+    <path id="neck" d="M 262 480 L 338 480 L 348 552 L 300 598 L 252 552 Z" fill="#e39a7e" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <path id="ear-l" d="M 190 320 C 150 296 140 344 154 384 C 164 410 188 410 196 392 Z" fill="#f6c9a8" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <path id="ear-r" d="M 410 320 C 450 296 460 344 446 384 C 436 410 412 410 404 392 Z" fill="#e8848f" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <path id="face" d="M 186 320 C 180 220 236 170 300 170 C 364 170 420 220 414 320 C 416 380 404 440 372 482 C 352 508 328 520 300 520 C 272 520 248 508 228 482 C 196 440 184 380 186 320 Z" fill="#f6c9a8" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+    <path id="face-shadow" d="M 380 200 C 412 240 418 290 414 320 C 416 380 404 440 372 482 C 352 508 328 520 300 520 C 336 498 358 460 364 416 C 372 370 386 330 388 290 C 390 258 388 228 380 200 Z" fill="#e8848f"/>
+    <path id="hair" d="M 180 330 C 160 220 210 140 300 132 C 394 124 444 216 420 330 C 414 286 402 256 384 240 C 350 250 310 240 290 214 C 270 240 230 252 208 250 C 192 272 184 300 180 330 Z" fill="#6b3a1e" stroke="#0d0d12" stroke-width="7" stroke-linejoin="round"/>
+    <path id="hair-shadow" d="M 356 142 C 420 166 440 244 420 330 C 414 286 402 256 384 240 C 372 244 360 244 348 242 C 366 212 368 174 356 142 Z" fill="#3d1a3e"/>
+    <path id="hair-shine" d="M 226 196 C 246 170 276 160 304 160 C 280 172 256 188 240 210 Z" fill="#ff9d3c"/>
+    <path id="brow-l" d="M 222 296 C 240 284 264 284 280 294" fill="none" stroke="#0d0d12" stroke-width="7" stroke-linecap="round"/>
+    <path id="brow-r" d="M 378 296 C 360 284 336 284 320 294" fill="none" stroke="#0d0d12" stroke-width="7" stroke-linecap="round"/>
+    <ellipse id="eye-white-l" cx="252" cy="336" rx="26" ry="24" fill="#fbfbf6" stroke="#0d0d12" stroke-width="5"/>
+    <ellipse id="eye-white-r" cx="348" cy="336" rx="26" ry="24" fill="#fbfbf6" stroke="#0d0d12" stroke-width="5"/>
+    <circle id="pupil-l" cx="258" cy="338" r="11" fill="#0d0d12"/>
+    <circle id="pupil-r" cx="354" cy="338" r="11" fill="#0d0d12"/>
+    <circle id="spark-l" cx="262" cy="333" r="4" fill="#ffffff"/>
+    <circle id="spark-r" cx="358" cy="333" r="4" fill="#ffffff"/>
+    <path id="nose" d="M 296 366 C 288 384 286 394 296 400 C 304 404 312 402 316 396" fill="none" stroke="#0d0d12" stroke-width="5.5" stroke-linecap="round"/>
+    <circle id="freckle-1" cx="226" cy="386" r="3.5" fill="#c9764f"/>
+    <circle id="freckle-2" cx="240" cy="396" r="3.5" fill="#c9764f"/>
+    <circle id="freckle-3" cx="216" cy="400" r="3.5" fill="#c9764f"/>
+    <circle id="freckle-4" cx="374" cy="386" r="3.5" fill="#a84a5a"/>
+    <circle id="freckle-5" cx="360" cy="396" r="3.5" fill="#a84a5a"/>
+    <circle id="freckle-6" cx="384" cy="400" r="3.5" fill="#a84a5a"/>
+    <path id="mouth" d="M 254 432 C 276 446 324 446 346 432 C 334 474 266 474 254 432 Z" fill="#7a1230" stroke="#0d0d12" stroke-width="6" stroke-linejoin="round"/>
+    <path id="teeth" d="M 264 438 C 284 446 316 446 336 438 C 330 450 318 454 300 454 C 282 454 270 450 264 438 Z" fill="#fbfbf6"/>
+  </g>
+</svg>
