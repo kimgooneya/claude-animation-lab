@@ -6,6 +6,7 @@
 
 1. `sculpt/model.py` : 얼굴과 몸을 부호 거리 함수(SDF)로 조형. 큰 형태를 먼저 잡고, 눈·코·입·주름은 그 표면 높이를 재서 붙인다.
 2. `sculpt/export_mesh.py` : 부위별 메시로 추출 (`public/models/`, 깃에는 넣지 않음). 표정: `smile laugh talk calm rest`
+   인물은 `CHARACTERS`에 조형 값으로 정의한다: 노년(기본), 소년(`--boy`: 나이·턱·눈 크기·모자·옷차림).
 3. `src/character.js` : 메시를 three.js 캐릭터로 조립 (눈과 안경은 three.js 도형)
 4. `src/stylize.js` : 끊어진 색면, 망점, 빗금, 색 조명 띠, 잉크선, 색수차, 종이 입자.
    옷(셔츠, 깃, 넥타이, 라펠, 솔기), 머리카락 결, 다문 입, 감은 눈은 형태 위에 그림으로 그린다.
@@ -25,6 +26,7 @@
 npm install
 bash ../shared/fonts/fetch-fonts.sh                              # 글꼴 내려받기
 python3 sculpt/export_mesh.py final smile laugh talk calm rest   # 메시 만들기 (numpy, scikit-image 필요)
+python3 sculpt/export_mesh.py final --boy smile laugh            # 소년 메시
 
 tools/preview.sh out.png mid          # 조형을 고친 뒤 세 방향 미리보기
 tools/closeup.sh out.png              # 얼굴 확대
